@@ -177,6 +177,11 @@ fn events() {
             "activewindowv2>>30"
         ]
     );
+    // The blank update of a closing window says nothing.
+    let mut blank = window(2, 103, "mpv");
+    (blank.title, blank.app_id, blank.tiled) = (None, None, false);
+    s.apply(Event::WindowChanged(blank));
+    assert!(diff(&new, &s.view()).is_empty());
     let mut space = s.space.clone();
     space.monitors.get_mut("DP-1").unwrap().active_workspace_idx = 3;
     s.apply(Event::Space(space));

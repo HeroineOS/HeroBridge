@@ -33,7 +33,12 @@ impl State {
             E::Windows(w) => self.windows = w,
             E::FocusedWindowChanged { id } => self.focused = id,
             E::WindowChanged(w) => {
-                self.windows.insert(w.id, w);
+                // A closing window is reported once more, blank, before it goes.
+                let blank = w.title.is_none() && w.app_id.is_none();
+                let had = |o: &fht::Window| o.title.is_some() || o.app_id.is_some();
+                if !(blank && self.windows.get(&w.id).is_some_and(had)) {
+                    self.windows.insert(w.id, w);
+                }
             }
             E::WindowClosed { id } => {
                 self.windows.remove(&id);
